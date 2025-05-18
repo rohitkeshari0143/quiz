@@ -131,11 +131,11 @@ class _QuizScreenState extends State<QuizScreen> {
 
                     return GestureDetector(
                       onTap: () async {
-                        if (!selectedAnswers.containsKey(questionIndex)) {
-                          updateSelectedAnswer(option);
-                        } else {
-                          log("the  else $selectedAnswers");
-                        }
+                        // if (!selectedAnswers.containsKey(questionIndex)) {
+                        updateSelectedAnswer(option);
+                        // } else {
+                        // log("the  else $selectedAnswers");
+                        // }
                       },
                       child: Container(
                         padding: const EdgeInsets.all(12),

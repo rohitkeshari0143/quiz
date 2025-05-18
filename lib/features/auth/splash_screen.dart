@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -23,7 +25,9 @@ class _SplashScreenState extends State<SplashScreen> {
           .collection("users")
           .doc(user.uid)
           .get();
-      UserProvider().initUserAndNavigate(context, UserModel.fromJson(snapshot.data()!));
+      log("the splash user data ${snapshot.data()}");
+      UserProvider().initUserAndNavigate(
+          context, UserModel.fromJson(snapshot.data() ?? {}));
     } else {
       Navigator.pushReplacement(
           context, MaterialPageRoute(builder: (context) => const AuthScreen()));

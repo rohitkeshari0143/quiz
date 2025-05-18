@@ -14,8 +14,8 @@ import 'package:provider/provider.dart';
 import '../../constant/app_strings.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
-
+  const ProfileScreen({super.key, this.userData});
+  final UserModel? userData;
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
@@ -77,7 +77,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final userProvider = context.read<UserProvider>();
-    final user = context.watch<UserProvider>().user;
+    final user = widget.userData ?? context.watch<UserProvider>().user;
     final size = MediaQuery.sizeOf(context);
     final colorScheme = context.colorScheme;
     final messenger = ScaffoldMessenger.of(context);
@@ -138,7 +138,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 : null,
             child: isUploading
                 ? const CircularProgressIndicator()
-                : user.imageUrl == null
+                : (user.imageUrl ?? "").isEmpty
                     ? Icon(
                         Icons.person_4,
                         size: 100,
@@ -147,23 +147,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     : null,
           ),
         ),
-        Positioned(
-          bottom: 10,
-          right: 10,
-          child: InkWell(
-            onTap: isUploading
-                ? null
-                : () => _showImageSourceActionSheet(
-                    context, userProvider, messenger),
-            child: CircleAvatar(
-              radius: 23,
-              backgroundColor: isUploading
-                  ? colorScheme.surfaceContainerHighest
-                  : colorScheme.surface,
-              child: Icon(Icons.camera_alt, color: context.colorScheme.primary),
+        if (user.email == context.watch<UserProvider>().user.email)
+          Positioned(
+            bottom: 10,
+            right: 10,
+            child: InkWell(
+              onTap: isUploading
+                  ? null
+                  : () => _showImageSourceActionSheet(
+                      context, userProvider, messenger),
+              child: CircleAvatar(
+                radius: 23,
+                backgroundColor: isUploading
+                    ? colorScheme.surfaceContainerHighest
+                    : colorScheme.surface,
+                child:
+                    Icon(Icons.camera_alt, color: context.colorScheme.primary),
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -223,28 +225,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 16)),
         ),
-        IconButton(
-          icon: Icon(isEditingBio ? Icons.check : Icons.edit),
-          onPressed: isUploading
-              ? null
-              : () async {
-                  if (isEditingBio) {
-                    setState(() => isUploading = true);
-                    await _updateUserField('bio', editedBio, userProvider);
-                    messenger.showSnackBar(
-                        const SnackBar(content: Text('Bio updated')));
-                    setState(() {
-                      isEditingBio = false;
-                      isUploading = false;
-                    });
-                  } else {
-                    setState(() {
-                      editedBio = user.bio;
-                      isEditingBio = true;
-                    });
-                  }
-                },
-        ),
+        if (user.email == context.watch<UserProvider>().user.email)
+          IconButton(
+            icon: Icon(isEditingBio ? Icons.check : Icons.edit),
+            onPressed: isUploading
+                ? null
+                : () async {
+                    if (isEditingBio) {
+                      setState(() => isUploading = true);
+                      await _updateUserField('bio', editedBio, userProvider);
+                      messenger.showSnackBar(
+                          const SnackBar(content: Text('Bio updated')));
+                      setState(() {
+                        isEditingBio = false;
+                        isUploading = false;
+                      });
+                    } else {
+                      setState(() {
+                        editedBio = user.bio;
+                        isEditingBio = true;
+                      });
+                    }
+                  },
+          ),
       ],
     );
   }
