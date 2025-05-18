@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:codekameleon/preferences/preferences.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -19,11 +20,23 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> authService() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      final snapshot = await FirebaseFirestore.instance
-          .collection("users")
-          .doc(user.uid)
-          .get();
-      UserProvider().initUserAndNavigate(context, UserModel.fromJson(snapshot.data()!));
+      final UserModel? cachedUser = Preferences.getUser();
+      if (cachedUser != null) {
+        UserProvider().initUserAndNavigate(context, cachedUser);
+      } else {
+        final snapshot = await FirebaseFirestore.instance
+            .collection("users")
+            .doc(user.uid)
+            .get();
+        if (snapshot.exists) {
+          final UserModel userModel = UserModel.fromJson(snapshot.data()!);
+          await Preferences.saveUser(userModel);
+          UserProvider().initUserAndNavigate(context, userModel);
+        } else {
+          Navigator.pushReplacement(context,
+              MaterialPageRoute(builder: (context) => const AuthScreen()));
+        }
+      }
     } else {
       Navigator.pushReplacement(
           context, MaterialPageRoute(builder: (context) => const AuthScreen()));

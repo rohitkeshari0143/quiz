@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codekameleon/model/user_model.dart';
+import 'package:codekameleon/preferences/preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -20,7 +21,6 @@ class AuthHelper {
     } catch (e) {
       throw Exception('Signup failed: ${e.toString()}');
     }
-    
 
     // Here the user is not getting created & we are catching it and showing the error
     if (userCredential.user == null && context.mounted) {
@@ -31,6 +31,7 @@ class AuthHelper {
 
     // This is user model So, We are just creating a user model here
     final UserModel user = UserModel(
+      uid: userCredential.user!.uid,
       name: name,
       email: email,
       imageUrl: null,
@@ -47,6 +48,7 @@ class AuthHelper {
           .collection("users")
           .doc(userCredential.user?.uid)
           .set(user.toJson());
+      await Preferences.saveUser(user);
     } on FirebaseAuthException catch (e) {
       throw Exception('Signup failed: ${e.message.toString()}');
     } catch (e) {
@@ -81,6 +83,8 @@ class AuthHelper {
           .collection("users")
           .doc(userCredential.user!.uid)
           .get();
+      final user = UserModel.fromJson(snapshot.data()!);
+      await Preferences.saveUser(user);
     } on FirebaseAuthException catch (e) {
       throw Exception('Signup failed: ${e.message.toString()}');
     } catch (e) {
@@ -116,6 +120,7 @@ class AuthHelper {
 
       if (userCredential.additionalUserInfo?.isNewUser == true) {
         final UserModel user = UserModel(
+          uid: userCredential.user!.uid,
           name: userCredential.user?.displayName ?? "",
           email: userCredential.user?.email ?? "",
           imageUrl: userCredential.user?.photoURL,
@@ -131,13 +136,18 @@ class AuthHelper {
             .collection("users")
             .doc(userCredential.user?.uid)
             .set(user.toJson());
+        await Preferences.saveUser(user);
         return user;
       } else {
         final snapshot = await FirebaseFirestore.instance
             .collection("users")
             .doc(userCredential.user!.uid)
             .get();
-        snapshot.exists ? UserModel.fromJson(snapshot.data()!) : null;
+        if (snapshot.exists) {
+          final user = UserModel.fromJson(snapshot.data()!);
+          await Preferences.saveUser(user);
+          return user;
+        }
       }
     } catch (e) {
       throw Exception('Signup failed: ${e.toString()}');

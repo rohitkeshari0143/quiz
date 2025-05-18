@@ -14,19 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "481621239614-7v709hcfdsj9vt3bpj1luuanmgtdlv5k.apps.googleusercontent.com",
+          "client_id": "481621239614-cq9lph9hnpm4o65hthkgbii7smcb3erl.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.techlyverse.codekameleon",
-            "certificate_hash": "7c0495e379e1d93d631fed014a3b7a8bb8f58482"
-          }
-        },
-        {
-          "client_id": "481621239614-lv39kk1qtb980ltjbli9nj3hr8a81hgj.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.techlyverse.codekameleon",
-            "certificate_hash": "4d3d5fe18248766713a3751c2967448da1f22ba6"
+            "certificate_hash": "b81576a1efcf865cdf6a659bd2a2bfc912812aed"
           }
         },
         {
@@ -45,6 +37,13 @@
             {
               "client_id": "481621239614-2ms12pntlf69ieh7k0celedddl3vc024.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "481621239614-sjm7m17k76l9prtke3l7gavghteudbjv.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.techlyverse.codekameleon"
+              }
             }
           ]
         }

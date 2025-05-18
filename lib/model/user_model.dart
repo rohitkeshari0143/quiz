@@ -1,5 +1,6 @@
 class UserModel {
   const UserModel({
+    required this.uid,
     required this.name,
     required this.email,
     required this.imageUrl,
@@ -11,6 +12,7 @@ class UserModel {
     required this.lastSeenAt,
   });
 
+  final String uid;
   final String name;
   final String email;
   final String? imageUrl;
@@ -23,6 +25,7 @@ class UserModel {
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
+      uid: json['uid'],
       name: json['name'],
       email: json['email'],
       imageUrl: json['imageUrl'],
@@ -37,6 +40,7 @@ class UserModel {
 
   Map<String, dynamic> toJson() {
     return {
+      'uid': uid,
       'name': name,
       'email': email,
       'imageUrl': imageUrl,
@@ -47,5 +51,31 @@ class UserModel {
       'registeredAt': registeredAt,
       'lastSeenAt': lastSeenAt,
     };
+  }
+
+  UserModel copyWith({
+    String? uid,
+    String? name,
+    String? email,
+    String? imageUrl,
+    String? bio,
+    int? points,
+    bool? isOnline,
+    String? recentLanguage,
+    String? registeredAt,
+    String? lastSeenAt,
+  }) {
+    return UserModel(
+      uid: uid ?? this.uid,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      imageUrl: imageUrl ?? this.imageUrl,
+      bio: bio ?? this.bio,
+      points: points ?? this.points,
+      isOnline: isOnline ?? this.isOnline,
+      recentLanguage: recentLanguage ?? this.recentLanguage,
+      registeredAt: registeredAt ?? this.registeredAt,
+      lastSeenAt: lastSeenAt ?? this.lastSeenAt,
+    );
   }
 }

@@ -50,12 +50,12 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'AIzaSyBN1NYR90zE1rbOSfFyt20auXS_CKtnh50',
-    appId: '1:481621239614:web:4d136510a9f1bca0912e6f',
+    appId: '1:481621239614:web:2739a2ccdcac3309912e6f',
     messagingSenderId: '481621239614',
     projectId: 'codekameleon',
     authDomain: 'codekameleon.firebaseapp.com',
     storageBucket: 'codekameleon.firebasestorage.app',
-    measurementId: 'G-0RFJLGJWG7',
+    measurementId: 'G-YNX0RQVKCR',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(

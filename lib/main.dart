@@ -1,4 +1,5 @@
 import 'package:codekameleon/firebase_options.dart';
+import 'package:codekameleon/helper/firebase_helper.dart';
 import 'package:codekameleon/preferences/preferences.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +13,9 @@ Future<void> main() async {
   await Future.wait([
     Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
     Preferences.initPreferences(),
+    FirebaseHelper.instance.initAppCheck(),
   ]);
+  FirebaseHelper.instance.initCrashlytics();
 
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,

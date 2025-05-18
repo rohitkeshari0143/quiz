@@ -8,6 +8,7 @@ import 'package:codekameleon/model/user_model.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constant/app_strings.dart';
 import '../features/auth/auth_screen.dart';
@@ -34,6 +35,7 @@ class UserProvider extends ChangeNotifier {
 
   Future<void> signOut(BuildContext context) async {
     await FirebaseAuth.instance.signOut();
+    (await SharedPreferences.getInstance()).clear();
     if (context.mounted) {
       Navigator.pushAndRemoveUntil(
         context,
@@ -52,26 +54,24 @@ class UserProvider extends ChangeNotifier {
     );
   }
 
-  Future<void> updateUser(
-      {required User user, required Map<String, dynamic> updateValues}) async {
-    // log("tge yodate ${score}");
+  Future<void> updateUser(UserModel userModel) async {
+    user = userModel;
 
     await FirebaseFirestore.instance
         .collection('users')
         .doc(user.uid)
-        .update(updateValues)
+        .update(userModel.toJson())
         .then((value) => log("User Updated"))
         .catchError((error) => log("Failed to update user: $error"));
   }
 
   Future<String?> uploadProfilePicture(File imageFile) async {
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
     try {
-      final fileName =
-          'profile_pictures/${user.name}_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final fileName = 'upload/${user.uid}_$timestamp.jpg';
       final ref = FirebaseStorage.instance.ref().child(fileName);
-      final uploadTask = ref.putFile(imageFile);
+      await ref.putFile(imageFile, SettableMetadata(contentType: "image/jpeg"));
 
-      await uploadTask;
       return await ref.getDownloadURL();
     } catch (e) {
       log('Upload failed: $e');
