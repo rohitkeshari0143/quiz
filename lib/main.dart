@@ -13,7 +13,7 @@ Future<void> main() async {
   await Future.wait([
     Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
     Preferences.initPreferences(),
-    FirebaseHelper.instance.initAppCheck(),
+    // FirebaseHelper.instance.initAppCheck(),
   ]);
   FirebaseHelper.instance.initCrashlytics();
 
