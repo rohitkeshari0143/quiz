@@ -2,6 +2,8 @@ plugins {
     id "com.android.application"
     // START: FlutterFire Configuration
     id "com.google.gms.google-services"
+    id 'com.google.firebase.firebase-perf'
+    id 'com.google.firebase.crashlytics'
     // END: FlutterFire Configuration
     id "kotlin-android"
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -57,3 +59,5 @@ android {
 flutter {
     source = "../.."
 }
+
+implementation("com.google.android.gms:play-services-ads:24.2.0")
