@@ -28,8 +28,9 @@ class _SplashScreenState extends State<SplashScreen> {
             .collection("users")
             .doc(user.uid)
             .get();
-        if (snapshot.exists && mounted) {
+        if (snapshot.exists) {
           final UserModel userModel = UserModel.fromJson(snapshot.data()!);
+          await Preferences.saveUser(userModel);
           UserProvider().initUserAndNavigate(context, userModel);
         } else {
           Navigator.pushReplacement(context,
