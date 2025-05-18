@@ -8,6 +8,7 @@ import 'package:codekameleon/model/user_model.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constant/app_strings.dart';
 import '../features/auth/auth_screen.dart';
@@ -34,6 +35,7 @@ class UserProvider extends ChangeNotifier {
 
   Future<void> signOut(BuildContext context) async {
     await FirebaseAuth.instance.signOut();
+    (await SharedPreferences.getInstance()).clear();
     if (context.mounted) {
       Navigator.pushAndRemoveUntil(
         context,
