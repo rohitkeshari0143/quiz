@@ -23,8 +23,13 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   bool isUploading = false;
   bool isEditingBio = false;
-  late String editedBio;
   final bioController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    bioController.text = UserProvider().user.bio;
+  }
 
   @override
   void dispose() {
@@ -36,7 +41,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessengerState messenger) async {
     try {
       final pickedFile =
-          await ImagePicker().pickImage(source: source, imageQuality: 85);
+          await ImagePicker().pickImage(source: source, imageQuality: 50);
       if (pickedFile == null) return;
 
       setState(() => isUploading = true);
@@ -44,7 +49,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final downloadUrl = await userProvider.uploadProfilePicture(imageFile);
 
       if (downloadUrl != null) {
-        await _updateUserField('imageUrl', downloadUrl, userProvider);
+        final user = UserProvider().user.copyWith(imageUrl: downloadUrl);
+        await UserProvider().updateUser(user);
         messenger.showSnackBar(
             const SnackBar(content: Text('Profile picture updated')));
       } else {
@@ -58,19 +64,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Future<void> _updateUserField(
-      String field, dynamic value, UserProvider userProvider) async {
-    final currentUser = FirebaseAuth.instance.currentUser;
-    if (currentUser == null) return;
+  Future<void> _updateUserBio() async {
+    final messenger = ScaffoldMessenger.of(context);
 
-    await userProvider
-        .updateUser(updateValues: {field: value}, user: currentUser);
-    final snapshot = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(currentUser.uid)
-        .get();
-    if (snapshot.exists) {
-      userProvider.user = UserModel.fromJson(snapshot.data()!);
+    setState(() {
+      isEditingBio = !isEditingBio;
+    });
+
+    if (!isEditingBio && bioController.text.trim().isNotEmpty) {
+      final user = UserProvider().user.copyWith(bio: bioController.text.trim());
+      await UserProvider().updateUser(user);
+
+      messenger.showSnackBar(const SnackBar(content: Text('Bio updated')));
     }
   }
 
@@ -80,7 +85,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final user = context.watch<UserProvider>().user;
     final size = MediaQuery.sizeOf(context);
     final colorScheme = context.colorScheme;
-    final messenger = ScaffoldMessenger.of(context);
 
     return Scaffold(
       appBar: AppBar(),
@@ -88,11 +92,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
         child: Column(
           children: [
-            _buildProfileImage(user, size, userProvider, messenger),
+            _buildProfileImage(size),
             const SizedBox(height: 10),
             Text(user.name, style: const TextStyle(fontSize: 30)),
             const SizedBox(height: 10),
-            _buildBioContainer(user, colorScheme, userProvider, messenger),
+            _buildBioContainer(),
             const SizedBox(height: 40),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -123,9 +127,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildProfileImage(UserModel user, Size size,
-      UserProvider userProvider, ScaffoldMessengerState messenger) {
+  Widget _buildProfileImage(Size size) {
+    final messenger = ScaffoldMessenger.of(context);
     final colorScheme = context.colorScheme;
+    UserProvider userProvider = UserProvider();
+    UserModel user = userProvider.user;
     return Stack(
       children: [
         Hero(
@@ -197,53 +203,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildBioContainer(UserModel user, ColorScheme colorScheme,
-      UserProvider userProvider, ScaffoldMessengerState messenger) {
-    return Stack(
-      alignment: Alignment.bottomRight,
+  Widget _buildBioContainer() {
+    return Row(
       children: [
-        Container(
-          width: double.maxFinite,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: colorScheme.primaryContainer,
-            borderRadius: BorderRadius.circular(25),
+        Expanded(
+          child: TextField(
+            controller: bioController,
+            autofocus: true,
+            minLines: 1,
+            maxLines: 5,
+            enabled: isEditingBio,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: context.colorScheme.primaryContainer,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(25),
+              ),
+              //hintText: 'Enter your bio',
+            ),
           ),
-          child: isEditingBio
-              ? TextField(
-                  controller: bioController..text = editedBio,
-                  autofocus: true,
-                  minLines: 1,
-                  maxLines: 5,
-                  onChanged: (val) => editedBio = val,
-                  decoration: const InputDecoration(
-                      border: InputBorder.none, hintText: 'Enter your bio'),
-                )
-              : Text(user.bio,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 16)),
         ),
         IconButton(
-          icon: Icon(isEditingBio ? Icons.check : Icons.edit),
-          onPressed: isUploading
-              ? null
-              : () async {
-                  if (isEditingBio) {
-                    setState(() => isUploading = true);
-                    await _updateUserField('bio', editedBio, userProvider);
-                    messenger.showSnackBar(
-                        const SnackBar(content: Text('Bio updated')));
-                    setState(() {
-                      isEditingBio = false;
-                      isUploading = false;
-                    });
-                  } else {
-                    setState(() {
-                      editedBio = user.bio;
-                      isEditingBio = true;
-                    });
-                  }
-                },
+          icon: Icon(isEditingBio ? Icons.check : Icons.edit_outlined),
+          onPressed: isUploading ? null : _updateUserBio,
         ),
       ],
     );

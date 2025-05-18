@@ -31,6 +31,7 @@ class AuthHelper {
 
     // This is user model So, We are just creating a user model here
     final UserModel user = UserModel(
+      uid: userCredential.user!.uid,
       name: name,
       email: email,
       imageUrl: null,
@@ -116,6 +117,7 @@ class AuthHelper {
 
       if (userCredential.additionalUserInfo?.isNewUser == true) {
         final UserModel user = UserModel(
+          uid: userCredential.user!.uid,
           name: userCredential.user?.displayName ?? "",
           email: userCredential.user?.email ?? "",
           imageUrl: userCredential.user?.photoURL,
