@@ -30,7 +30,7 @@ class AppStrings{
   static const String notifications = "Notifications";
   static const String victorTimely = "Victor Timely";
   static const String sthAbtUserInfo = "something about user useful information or anything else";
-  static const String progressPoints = "Progress Points";
+  static const String progressPoints = "Points";
   static const String myProfileTxt = "my_profile.txt";
   static const String assignName = "Name : ";
   static const String assignEmail = "Email : ";

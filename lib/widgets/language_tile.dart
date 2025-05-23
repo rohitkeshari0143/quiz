@@ -1,6 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codekameleon/features/language/language_screen.dart';
 import 'package:codekameleon/model/language_model.dart';
+import 'package:codekameleon/model/user_model.dart';
 import 'package:codekameleon/preferences/preferences.dart';
+import 'package:codekameleon/provider/user_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -16,6 +19,8 @@ class LanguageTile extends StatelessWidget {
       child: ElevatedButton(
         onPressed: () {
           Preferences.saveRecentCourse(language.name);
+          UserModel user = UserProvider().user.copyWith(recentLanguage: language.name);
+          UserProvider().updateUser(user);
           Navigator.push(
             context,
             MaterialPageRoute(

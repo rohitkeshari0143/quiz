@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:codekameleon/extension/context_extension.dart';
+import 'package:codekameleon/features/profile/profile_screen.dart';
 import 'package:codekameleon/model/user_model.dart';
 import 'package:flutter/material.dart';
 
@@ -17,6 +18,12 @@ class LeaderboardCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(8.0),
       ),
       child: ListTile(
+        onTap: () {
+          Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => ProfileScreen(user: user)));
+        },
         leading: CircleAvatar(
           backgroundColor: colorScheme.primaryContainer,
           backgroundImage: user.imageUrl != null
@@ -25,7 +32,11 @@ class LeaderboardCard extends StatelessWidget {
           child: user.imageUrl == null
               ? Text(
                   "#$index",
-                  style: TextStyle(color: colorScheme.onPrimaryContainer),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onPrimaryContainer,
+                  ),
                 )
               : null,
         ),
