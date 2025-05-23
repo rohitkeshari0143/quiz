@@ -76,7 +76,7 @@ class QuizHelper {
           isAdLoading = false;
           if (!isAdLoading) {
             _hideLoaderDialog(context);
-            Navigator.push(
+            Navigator.pushReplacement(
               context,
               MaterialPageRoute(
                 builder: (context) => QuizScreen(language: language),
@@ -99,11 +99,15 @@ class QuizHelper {
     );
   }
 
-  Future<void> quizReattempt(LanguageModel language) async {
+  Future<void> quizReattempt(
+      {required LanguageModel language, bool? isPopUp}) async {
     try {
       _rewardedAd?.dispose();
       _rewardedAd = null;
       isAdLoading = true;
+      if (isPopUp == true) {
+        Navigator.pop(navigatorKey.currentContext!);
+      }
       await _loadAd(language);
     } catch (e) {
       log("Error during quiz reattempt: $e");

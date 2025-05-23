@@ -109,7 +109,7 @@ class QuizInfo extends StatelessWidget {
                     actions: [
                       TextButton(
                         onPressed: () {
-                          QuizHelper().quizReattempt(language);
+                          QuizHelper().quizReattempt(language: language);
                         },
                         child: const Text("Watch Ad"),
                       ),
