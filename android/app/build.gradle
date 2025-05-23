@@ -59,5 +59,3 @@ android {
 flutter {
     source = "../.."
 }
-
-implementation("com.google.android.gms:play-services-ads:24.2.0")
