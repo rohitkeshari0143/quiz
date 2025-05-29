@@ -26,7 +26,7 @@ class PodiumItem extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                     builder: (context) => ProfileScreen(
-                          userData: user,
+                          user: user,
                         )));
           },
           child: CircleAvatar(

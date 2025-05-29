@@ -4,8 +4,10 @@ import 'package:codekameleon/extension/context_extension.dart';
 import 'package:codekameleon/extension/datettime_extension.dart';
 import 'package:codekameleon/helper/language_helper.dart';
 import 'package:codekameleon/model/user_model.dart';
+import 'package:codekameleon/preferences/preferences.dart';
 import 'package:codekameleon/provider/user_provider.dart';
 import 'package:codekameleon/widgets/photo_viewer.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
@@ -13,13 +15,17 @@ import 'package:provider/provider.dart';
 import '../../constant/app_strings.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, this.userData});
-  final UserModel? userData;
+  const ProfileScreen({super.key, this.user});
+  final UserModel? user;
+
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  late UserModel user;
+  late bool isCurrentUser;
+
   bool isUploading = false;
   bool isEditingBio = false;
   final bioController = TextEditingController();
@@ -27,7 +33,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    bioController.text = UserProvider().user.bio;
+    user = widget.user ?? UserProvider().user;
+    bioController.text = user.bio;
+    isCurrentUser = user.uid == FirebaseAuth.instance.currentUser?.uid;
   }
 
   @override
@@ -36,6 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
+  //TODO: add conditions based on current or other user
   Future<void> _pickImage(ImageSource source, UserProvider userProvider,
       ScaffoldMessengerState messenger) async {
     try {
@@ -50,6 +59,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (downloadUrl != null) {
         final user = UserProvider().user.copyWith(imageUrl: downloadUrl);
         await UserProvider().updateUser(user);
+
         messenger.showSnackBar(
             const SnackBar(content: Text('Profile picture updated')));
       } else {
@@ -80,8 +90,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    context.read<UserProvider>();
-    final user = widget.userData ?? context.watch<UserProvider>().user;
+    final user = widget.user ?? context.watch<UserProvider>().user;
     final size = MediaQuery.sizeOf(context);
     final colorScheme = context.colorScheme;
 
@@ -98,23 +107,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _buildBioContainer(user: user),
             const SizedBox(height: 40),
             Row(
-              mainAxisAlignment:
-                  widget.userData?.uid == context.read<UserProvider>().user.uid
-                      ? MainAxisAlignment.spaceBetween
-                      : MainAxisAlignment.center,
+              mainAxisAlignment: isCurrentUser
+                  ? MainAxisAlignment.spaceBetween
+                  : MainAxisAlignment.center,
               children: [
-                _buildStatCard(
-                    size,
-                    colorScheme,
-                    Icons.star,
+                Expanded(
+                  child: _buildStatCard(
+                    Icons.star_rounded,
                     AppStrings.progressPoints,
                     user.points.toString(),
-                    Colors.amber,
-                    colorScheme.primary),
-                if (widget.userData?.uid ==
-                    context.read<UserProvider>().user.uid)
-                  _buildLanguageCard(
-                      size: size, colorScheme: colorScheme, user: user),
+                    Colors.amber.shade800,
+                  ),
+                ),
+                const SizedBox(width: 20),
+                Expanded(
+                  child: _buildStatCard(
+                    Icons.school_outlined,
+                    AppStrings.language,
+                    user.points.toString(),
+                    colorScheme.onTertiaryContainer,
+                  ),
+                ),
+                // _buildLanguageCard(size, colorScheme),
               ],
             ),
             const SizedBox(height: 20),
@@ -168,7 +182,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         ),
-        if (user.uid == context.read<UserProvider>().user.uid)
+        if (isCurrentUser)
           Positioned(
             bottom: 10,
             right: 10,
@@ -240,7 +254,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         ),
-        if (user.uid == context.read<UserProvider>().user.uid)
+        if (isCurrentUser)
           IconButton(
             icon: Icon(isEditingBio ? Icons.check : Icons.edit_outlined),
             onPressed: isUploading ? null : _updateUserBio,
@@ -249,18 +263,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildStatCard(Size size, ColorScheme colorScheme, IconData icon,
-      String label, String value, Color iconColor, Color valueColor) {
+  Widget _buildStatCard(
+    IconData icon,
+    String label,
+    String value,
+    Color iconColor,
+  ) {
     return Container(
-      width: size.width / 2 - 30,
-      height: size.width / 2 - 30,
-      padding: const EdgeInsets.all(12),
+      height: 130,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(12),
+        color: context.colorScheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(25),
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -268,49 +285,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Icon(icon, color: iconColor),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(label,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold)),
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
-          Text(value,
-              style: GoogleFonts.quicksand(fontSize: 50, color: valueColor)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLanguageCard(
-      {required Size size,
-      required ColorScheme colorScheme,
-      required UserModel user}) {
-    return Container(
-      width: size.width / 2 - 30,
-      height: size.width / 2 - 30,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.menu_book_outlined, color: colorScheme.tertiary),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Text(AppStrings.currentlyLearning,
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          if (label == AppStrings.progressPoints)
+            Text(
+              value,
+              style: GoogleFonts.loversQuarrel(
+                fontSize: 50,
+                fontWeight: FontWeight.bold,
+                color: context.colorScheme.tertiary,
               ),
-            ],
-          ),
-          if (LanguageHelper.recentLanguage != null)
-            Image.asset(LanguageHelper.recentLanguage!.largeIcon,
-                height: size.width / 4 - 10),
+            ),
+          if (label == AppStrings.language && user.recentLanguage != null)
+            Image.asset(
+              LanguageHelper.getLanguageFromName(user.recentLanguage!)
+                  .largeIcon,
+              height: 70,
+            ),
         ],
       ),
     );
@@ -357,8 +356,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           _profileInfoRow(
               context, AppStrings.assignName, user.name, colorScheme.primary),
-          _profileInfoRow(
-              context, AppStrings.assignEmail, user.email, colorScheme.primary),
+          if (isCurrentUser)
+            _profileInfoRow(context, AppStrings.assignEmail, user.email,
+                colorScheme.primary),
           _profileInfoRow(context, AppStrings.assignPoints,
               user.points.toString(), colorScheme.tertiary),
           _profileInfoRow(context, AppStrings.assignOnline,

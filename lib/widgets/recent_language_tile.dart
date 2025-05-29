@@ -18,7 +18,7 @@ class RecentLanguageTile extends StatelessWidget {
         width: double.maxFinite,
         child: ElevatedButton(
           onPressed: () {
-            Preferences.saveRecentCourse(language.name);
+           // Preferences.saveRecentCourse(language.name);
             Navigator.push(
               context,
               MaterialPageRoute(
