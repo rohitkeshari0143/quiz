@@ -17,4 +17,8 @@ class LanguageHelper {
     if (recentLanguageName == null) return languages;
     return languages.where((e) => e.name != recentLanguageName).toList();
   }
+
+  static LanguageModel getLanguageFromName(String language) {
+    return languages.firstWhere((e) => e.name == language);
+  }
 }

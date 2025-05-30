@@ -14,13 +14,17 @@ import 'package:provider/provider.dart';
 import '../../constant/app_strings.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.user});
+  final UserModel? user;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  late UserModel user;
+  late bool isCurrentUser;
+
   bool isUploading = false;
   bool isEditingBio = false;
   final bioController = TextEditingController();
@@ -28,7 +32,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    bioController.text = UserProvider().user.bio;
+    user = widget.user ?? UserProvider().user;
+    bioController.text = user.bio;
+    isCurrentUser = user.uid == FirebaseAuth.instance.currentUser?.uid;
   }
 
   @override
@@ -37,6 +43,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
+
+  //TODO: add conditions based on current or other user
   Future<void> _pickImage(ImageSource source, UserProvider userProvider,
       ScaffoldMessengerState messenger) async {
     try {
@@ -81,7 +89,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final userProvider = context.read<UserProvider>();
     final user = context.watch<UserProvider>().user;
     final size = MediaQuery.sizeOf(context);
     final colorScheme = context.colorScheme;
@@ -101,15 +108,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildStatCard(
-                    size,
-                    colorScheme,
-                    Icons.star,
+                Expanded(
+                  child: _buildStatCard(
+                    Icons.star_rounded,
                     AppStrings.progressPoints,
                     user.points.toString(),
-                    Colors.amber,
-                    colorScheme.primary),
-                _buildLanguageCard(size, colorScheme),
+                    Colors.amber.shade800,
+                  ),
+                ),
+                const SizedBox(width: 20),
+                Expanded(
+                  child: _buildStatCard(
+                    Icons.school_outlined,
+                    AppStrings.language,
+                    user.points.toString(),
+                    colorScheme.onTertiaryContainer,
+                  ),
+                ),
+                // _buildLanguageCard(size, colorScheme),
               ],
             ),
             const SizedBox(height: 20),
@@ -231,18 +247,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildStatCard(Size size, ColorScheme colorScheme, IconData icon,
-      String label, String value, Color iconColor, Color valueColor) {
+  Widget _buildStatCard(
+    IconData icon,
+    String label,
+    String value,
+    Color iconColor,
+  ) {
     return Container(
-      width: size.width / 2 - 30,
-      height: size.width / 2 - 30,
-      padding: const EdgeInsets.all(12),
+      height: 130,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(12),
+        color: context.colorScheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(25),
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -250,46 +269,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Icon(icon, color: iconColor),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(label,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold)),
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
-          Text(value,
-              style: GoogleFonts.quicksand(fontSize: 50, color: valueColor)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLanguageCard(Size size, ColorScheme colorScheme) {
-    return Container(
-      width: size.width / 2 - 30,
-      height: size.width / 2 - 30,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.menu_book_outlined, color: colorScheme.tertiary),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Text(AppStrings.currentlyLearning,
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          if (label == AppStrings.progressPoints)
+            Text(
+              value,
+              style: GoogleFonts.loversQuarrel(
+                fontSize: 50,
+                fontWeight: FontWeight.bold,
+                color: context.colorScheme.tertiary,
               ),
-            ],
-          ),
-          if (LanguageHelper.recentLanguage != null)
-            Image.asset(LanguageHelper.recentLanguage!.largeIcon,
-                height: size.width / 4 - 10),
+            ),
+          if (label == AppStrings.language && user.recentLanguage != null)
+            Image.asset(
+              LanguageHelper.getLanguageFromName(user.recentLanguage!)
+                  .largeIcon,
+              height: 70,
+            ),
         ],
       ),
     );
