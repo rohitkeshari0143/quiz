@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:codekameleon/extension/context_extension.dart';
 import 'package:codekameleon/features/home/leaderboard_tile.dart';
 import 'package:codekameleon/features/home/search_field.dart';
 import 'package:codekameleon/features/profile/profile_screen.dart';
@@ -44,17 +45,31 @@ class _HomeScreenState extends State<HomeScreen> {
           leading: GestureDetector(
             onTap: () {
               Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const ProfileScreen()));
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ProfileScreen(),
+                ),
+              );
             },
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: Hero(
                 tag: AppStrings.profilePicTag,
                 child: CircleAvatar(
+                  radius: 24,
                   backgroundImage: user.imageUrl != null
                       ? CachedNetworkImageProvider(user.imageUrl!)
+                      : null,
+                  child: user.imageUrl == null
+                      ? Icon(
+                          Icons.person_4,
+                          color: context.colorScheme.primary,
+                          // size: 100,
+                          // color: context.colorScheme.primary,
+                        )
+                      : null,
+                  backgroundColor: user.imageUrl == null
+                      ? context.colorScheme.surfaceContainerHigh
                       : null,
                 ),
               ),
