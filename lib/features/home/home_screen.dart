@@ -16,7 +16,6 @@ import 'package:flutter/material.dart';
 
 import '../../constant/app_strings.dart';
 import '../../widgets/recent_language_tile.dart';
-// import '../notification/notification_screen.dart';
 import '../setting/setting_screen.dart';
 import 'package:provider/provider.dart';
 import 'quiz_list.dart';
