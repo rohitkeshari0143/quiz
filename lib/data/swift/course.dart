@@ -1,4 +1,5 @@
 
+import 'package:codekameleon/data/swift/quizes.dart';
 import 'package:codekameleon/data/swift/swift_tutorials.dart';
 import 'package:flutter_syntax_view/flutter_syntax_view.dart';
 
@@ -12,5 +13,5 @@ const LanguageModel swiftCourse = LanguageModel(
   syntax: Syntax.SWIFT,
   color: AppColor.swift,
   tutorials: swiftTutorials,
-  quizes: [],
+  quizes: swiftQuizzes,
 );

@@ -12,5 +12,5 @@ const LanguageModel pythonLanguage =  LanguageModel(
   syntax: Syntax.PYTHON,
   color: AppColor.python,
   tutorials: pythonTutorials,
-  quizes: pythonQuizes,
+  quizes: pythonQuizzes,
 );
