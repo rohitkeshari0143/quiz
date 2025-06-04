@@ -28,6 +28,7 @@ class ReusableElevatedButton extends StatefulWidget {
 }
 
 class _ReusableElevatedButtonState extends State<ReusableElevatedButton> {
+  
   bool _isLoading = false;
 
   Future<void> _handlePress() async {
@@ -54,6 +55,7 @@ class _ReusableElevatedButtonState extends State<ReusableElevatedButton> {
         //   ),
         // ),
         onPressed: _isLoading ? null : _handlePress,
+
         child: _isLoading
             ? const SizedBox(
                 height: 24,
