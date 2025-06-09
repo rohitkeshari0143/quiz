@@ -1,39 +1,46 @@
 import 'dart:math';
 
+import 'package:codekameleon/data/c/tutorials/if_else.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 class NotificationServices{
   FirebaseMessaging messaging = FirebaseMessaging.instance;
-  final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
   // Request notification Permission
 
-  requestNotificationPermission() async{
-    NotificationSettings settings = await messaging.requestPermission(
-        alert: true,
-        announcement: true,
-        badge: true,
-        carPlay: true,
-        criticalAlert: true,
-        providesAppNotificationSettings: true,
-        sound: true
-    );
+  requestNotificationPermission(bool enabled, BuildContext context) async{
+    if(enabled) {
+      NotificationSettings settings = await messaging.requestPermission(
+          alert: true,
+          announcement: true,
+          badge: true,
+          carPlay: true,
+          criticalAlert: true,
+          providesAppNotificationSettings: true,
+          sound: true
+      );
 
-    if(settings.authorizationStatus == AuthorizationStatus.authorized){
-      debugPrint('Granted');
-    }else if(settings.authorizationStatus == AuthorizationStatus.provisional){
-      debugPrint('Provisioning Granted');
+      if (settings.authorizationStatus == AuthorizationStatus.authorized || settings.authorizationStatus == AuthorizationStatus.provisional) {
+        debugPrint('Granted');
+        await initLocalNotifications(context);
+        firebaseInit();
+      }
+      else {
+        debugPrint('Notification permission denied');
+      }
     }
     else{
-      debugPrint('Denied permission');
+      await flutterLocalNotificationsPlugin.cancelAll();
+      debugPrint('Notifications Disabled');
     }
 
   }
 
   // Initialize notifications
-  Future<void> initLocalNotifications(BuildContext context, RemoteMessage message) async{
+  Future<void> initLocalNotifications(BuildContext context) async{
     // For android initialization
     var androidInitializationSettings = const AndroidInitializationSettings('ic_notification');
     var iosInitializationSettings = const DarwinInitializationSettings();
@@ -42,7 +49,7 @@ class NotificationServices{
       android: androidInitializationSettings,
       iOS: iosInitializationSettings
     );
-    await _flutterLocalNotificationsPlugin.initialize(initializationSetting, onDidReceiveNotificationResponse: (payload){});
+    await flutterLocalNotificationsPlugin.initialize(initializationSetting);
   }
 
   // Firebase init
@@ -72,7 +79,7 @@ class NotificationServices{
     );
 
     Future.delayed(Duration.zero, (){
-      _flutterLocalNotificationsPlugin.show(0, message.notification!.title ?? '', message.notification!.body ?? '', notificationDetails);
+      flutterLocalNotificationsPlugin.show(0, message.notification!.title ?? '', message.notification!.body ?? '', notificationDetails);
     });
   }
 

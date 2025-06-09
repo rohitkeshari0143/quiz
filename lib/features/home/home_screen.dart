@@ -30,16 +30,12 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
 
-  NotificationServices notificationServices = NotificationServices();
+
   @override
   void initState() {
     AdHelper.initGoogleMobileAds();
     super.initState();
-    notificationServices.requestNotificationPermission();
-    notificationServices.firebaseInit();
-    notificationServices.getDeviceToken().then((value){
-      print(value);
-    });
+
   }
 
   @override
