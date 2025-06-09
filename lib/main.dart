@@ -2,6 +2,7 @@ import 'package:codekameleon/firebase_options.dart';
 import 'package:codekameleon/helper/firebase_helper.dart';
 import 'package:codekameleon/preferences/preferences.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app.dart';
@@ -22,5 +23,12 @@ Future<void> main() async {
     DeviceOrientation.portraitDown,
   ]);
 
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   runApp(const App());
+}
+
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message)async{
+  await Firebase.initializeApp();
+
 }

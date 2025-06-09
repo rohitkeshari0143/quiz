@@ -7,6 +7,7 @@ import 'package:codekameleon/features/home/search_field.dart';
 import 'package:codekameleon/features/profile/profile_screen.dart';
 import 'package:codekameleon/helper/ad_helper.dart';
 import 'package:codekameleon/helper/language_helper.dart';
+import 'package:codekameleon/helper/notification_helper.dart';
 import 'package:codekameleon/provider/user_provider.dart';
 import 'package:codekameleon/widgets/language_tile.dart';
 import 'package:codekameleon/widgets/heading.dart';
@@ -28,10 +29,17 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+
+  NotificationServices notificationServices = NotificationServices();
   @override
   void initState() {
     AdHelper.initGoogleMobileAds();
     super.initState();
+    notificationServices.requestNotificationPermission();
+    notificationServices.firebaseInit();
+    notificationServices.getDeviceToken().then((value){
+      print(value);
+    });
   }
 
   @override
