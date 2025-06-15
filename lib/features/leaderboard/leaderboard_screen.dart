@@ -5,42 +5,103 @@ import 'package:codekameleon/model/user_model.dart';
 import 'package:flutter/material.dart';
 
 import '../../constant/app_strings.dart';
+import 'leaderboard_screen.dart';
 
-class LeaderboardScreen extends StatelessWidget {
-  const LeaderboardScreen({super.key});
+ // version 2
+class LeaderboardScreen extends StatefulWidget{
+  const LeaderboardScreen({Key? key}) : super(key: key);
+
+  @override
+  _LeaderboardScreenState createState() => _LeaderboardScreenState();
+}
+
+class _LeaderboardScreenState extends State<LeaderboardScreen> {
+  final ScrollController _scrollController = ScrollController();
+  List<UserModel> users = [];
+  bool isLoadingMore = false;
+  bool hasMore = true;
+  DocumentSnapshot? lastDoc;
+
+  @override
+  void initState(){
+    super.initState();
+    _fetchInitialUsers();
+    _scrollController.addListener(
+      () {
+        if (_scrollController.position.pixels ==
+            _scrollController.position.maxScrollExtent) {
+          if(hasMore){
+            _loadMoreUsers();
+          }
+        }
+      },
+    );
+
+  }
+
+  Future<void> _fetchInitialUsers() async {
+    final initialQuery = await FirebaseFirestore.instance
+        .collection("users")
+        .orderBy("points", descending: true)
+        .limit(10);
+
+    initialQuery.snapshots().listen((snapshot) {
+      if (snapshot.docs.isNotEmpty) {
+        setState(() {
+          users = snapshot.docs
+              .map((doc) => UserModel.fromJson(doc.data()))
+              .toList();
+          lastDoc = snapshot.docs.last;
+        });
+
+      }
+    });
+  }
+
+  Future<void> _loadMoreUsers() async {
+    if (isLoadingMore || lastDoc == null) return;
+    setState(() {
+      isLoadingMore = true;
+    });
+    final additionalQuery = await FirebaseFirestore.instance
+        .collection("users")
+        .orderBy("points", descending: true)
+        .startAfterDocument(lastDoc!)
+        .limit(10);
+
+    final snapshot = await additionalQuery.get();
+    if (snapshot.docs.isNotEmpty) {
+      setState(() {
+        users.addAll(snapshot.docs
+            .map((doc) => UserModel.fromJson(doc.data()))
+            .toList());
+        lastDoc = snapshot.docs.last;
+        isLoadingMore = false;
+      });
+    } else {
+      setState(() {
+        hasMore = false;
+        isLoadingMore = false;
+      });
+    }
+  }
+
+  @override
+  void dispose(){
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.leaderboard)),
-      body: SingleChildScrollView(
-        child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-            stream: FirebaseFirestore.instance
-                .collection("users")
-                .orderBy("points", descending: true)
-                .snapshots(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              } else if (snapshot.hasError) {
-                return const Center(child: Text("Something went wrong"));
-              } else if (snapshot.data != null &&
-                  snapshot.data!.docs.isNotEmpty) {
-                final users = snapshot.data!.docs
-                    .map((e) => UserModel.fromJson(e.data()))
-                    .toList();
-                return buildList(users);
-              } else {
-                return const Center(child: Text("No data found"));
-              }
-            }),
-      ),
+      appBar: AppBar(title: const Text('Leaderboard')),
+      body: buildList(users),
     );
   }
-
   Widget buildList(List<UserModel> users) {
     final topThree = users.take(3).toList();
-    final others = users.skip(3).toList();
+    final others = users.toList();
 
     return Column(
       children: [
@@ -60,19 +121,34 @@ class LeaderboardScreen extends StatelessWidget {
             ],
           ),
         ),
-       // const SizedBox(height: 10),
+        const SizedBox(height: 10),
         // Rest of the list
-        ListView.builder(
-          padding: const EdgeInsets.only(left: 12, right: 12, bottom: 20),
-          physics: const NeverScrollableScrollPhysics(),
-          shrinkWrap: true,
-          itemCount: others.length,
-          itemBuilder: (context, index) => LeaderboardCard(
-            user: others[index],
-            index: index + 4,
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.only(left: 12, right: 12, bottom: 20),
+            physics: const AlwaysScrollableScrollPhysics(),
+            controller: _scrollController,
+            shrinkWrap: true,
+            itemCount: others.length + (isLoadingMore ? 1 : 0),
+            itemBuilder: (context, index) {
+              if (index < others.length) {
+                return LeaderboardCard(
+                  user: others[index],
+                  index: index + 1,
+                );
+              } else {
+                print("listview  issue");
+                print(isLoadingMore);
+                print(hasMore);
+                return const Center(child: CircularProgressIndicator());
+              }
+            }
+
           ),
         ),
       ],
     );
   }
+
 }
+
