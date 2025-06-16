@@ -60,7 +60,7 @@ class AppStrings{
   static const String editProfile = "Edit Profile";
   static const String editBasicInformation = "Edit Basic Information";
   static const String logOut = "Log Out";
-  static const String deleteAccountMessage = "Your account will be deleted within 24 hours";
+  static const String deleteAccountMessage = "Your account is deleted.";
   static const String deleteAccount = "Delete Account";
   static const String account = "Account";
   static const String manageAccount = "Manage Account";
