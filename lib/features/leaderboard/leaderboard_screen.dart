@@ -12,7 +12,7 @@ class LeaderboardScreen extends StatefulWidget{
   const LeaderboardScreen({Key? key}) : super(key: key);
 
   @override
-  _LeaderboardScreenState createState() => _LeaderboardScreenState();
+  State<LeaderboardScreen> createState() => _LeaderboardScreenState();
 }
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
@@ -40,42 +40,47 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   }
 
   Future<void> _fetchInitialUsers() async {
-    final initialQuery = await FirebaseFirestore.instance
+    final snapshot = await FirebaseFirestore.instance
         .collection("users")
         .orderBy("points", descending: true)
-        .limit(10);
+        .limit(10).get();
 
-    initialQuery.snapshots().listen((snapshot) {
-      if (snapshot.docs.isNotEmpty) {
-        setState(() {
-          users = snapshot.docs
-              .map((doc) => UserModel.fromJson(doc.data()))
-              .toList();
-          lastDoc = snapshot.docs.last;
-        });
 
-      }
-    });
+    if (snapshot.docs.isNotEmpty) {
+      setState(() {
+        // the commented code was used for debugging -MG
+        // users = snapshot.docs.map((doc) {
+        //   final data = doc.data();
+        //   debugPrint("Firestore document data: $data");
+        //  return UserModel.fromJson(data);
+        // }).toList();
+        users = snapshot.docs
+            .map((doc) => UserModel.fromJson(doc.data()))
+            .toList();
+        lastDoc = snapshot.docs.last;
+      });
+
+    }
   }
+
 
   Future<void> _loadMoreUsers() async {
     if (isLoadingMore || lastDoc == null) return;
     setState(() {
       isLoadingMore = true;
     });
-    final additionalQuery = await FirebaseFirestore.instance
+    final nextSnapshot = await FirebaseFirestore.instance
         .collection("users")
         .orderBy("points", descending: true)
         .startAfterDocument(lastDoc!)
-        .limit(10);
+        .limit(10).get();
 
-    final snapshot = await additionalQuery.get();
-    if (snapshot.docs.isNotEmpty) {
+    if (nextSnapshot.docs.isNotEmpty) {
       setState(() {
-        users.addAll(snapshot.docs
+        users.addAll(nextSnapshot.docs
             .map((doc) => UserModel.fromJson(doc.data()))
             .toList());
-        lastDoc = snapshot.docs.last;
+        lastDoc = nextSnapshot.docs.last;
         isLoadingMore = false;
       });
     } else {
@@ -102,6 +107,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Widget buildList(List<UserModel> users) {
     final topThree = users.take(3).toList();
     final others = users.toList();
+    //debugPrint(users.isNotEmpty as String?);
 
     return Column(
       children: [
@@ -137,9 +143,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   index: index + 1,
                 );
               } else {
-                print("listview  issue");
-                print(isLoadingMore);
-                print(hasMore);
+                // print("listview  issue");
+                // print(isLoadingMore);
+                // print(hasMore);
                 return const Center(child: CircularProgressIndicator());
               }
             }
