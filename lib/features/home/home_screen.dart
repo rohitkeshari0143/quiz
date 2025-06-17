@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codekameleon/extension/context_extension.dart';
 import 'package:codekameleon/features/home/leaderboard_tile.dart';
 import 'package:codekameleon/features/home/search_field.dart';
@@ -11,8 +12,10 @@ import 'package:codekameleon/provider/user_provider.dart';
 import 'package:codekameleon/widgets/language_tile.dart';
 import 'package:codekameleon/widgets/heading.dart';
 import 'package:codekameleon/widgets/native_ad_widget.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../constant/app_strings.dart';
 import '../../widgets/recent_language_tile.dart';
@@ -27,11 +30,43 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>  with WidgetsBindingObserver{
+  //adding AppLifecycleListener to update user online status and last seen -MG
+  //late final AppLifecycleListener _listener;
   @override
   void initState() {
     AdHelper.initGoogleMobileAds();
     super.initState();
+    _updateUserOnlineStatusAndLastSeen(true); // triggering on launch
+    WidgetsBinding.instance.addObserver(this);
+    // _listener = AppLifecycleListener(
+    //   onShow: () => _updateUserOnlineStatusAndLastSeen(true),
+    //   onResume: () => _updateUserOnlineStatusAndLastSeen(true),
+    //   onRestart: () => _updateUserOnlineStatusAndLastSeen(true),
+    //   onPause: () => _updateUserOnlineStatusAndLastSeen(false),
+    //   onHide: () => _updateUserOnlineStatusAndLastSeen(false),
+    //   onInactive: () => _updateUserOnlineStatusAndLastSeen(false),
+    //   onDetach: () => _updateUserOnlineStatusAndLastSeen(false),
+    //   onStateChange: (AppLifecycleState state) {
+    //     debugPrint('AppLifecycleState: $state');
+    //   },
+    // );
+  }
+
+  @override
+  void dispose() {
+   // _listener.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if(state == AppLifecycleState.resumed ) {
+      _updateUserOnlineStatusAndLastSeen(true);
+    } else if( state == AppLifecycleState.paused || state == AppLifecycleState.detached || state == AppLifecycleState.inactive) {
+      _updateUserOnlineStatusAndLastSeen(false);
+    }
   }
 
   @override
@@ -122,4 +157,16 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  // update user online status and last seen function -MG
+  Future<void> _updateUserOnlineStatusAndLastSeen (bool isOnline) async{
+    debugPrint("Updating isOnline to $isOnline");
+    var valueOfBool = "false"; // because the value stored in firebase collection field isOnline is of string type
+    if(isOnline) valueOfBool = "true";
+    final user = FirebaseAuth.instance.currentUser;
+    if(user == null) return;
+    await FirebaseFirestore.instance.collection('users').doc(user.uid).update({'isOnline' : valueOfBool, 'lastSeenAt': FieldValue.serverTimestamp()});
+  }
+
+
 }
