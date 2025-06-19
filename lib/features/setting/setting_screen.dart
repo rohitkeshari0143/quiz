@@ -2,6 +2,7 @@ import 'package:codekameleon/helper/review_helper.dart';
 import 'package:flutter/material.dart';
 
 import '../../constant/app_strings.dart';
+import '../../helper/notification_helper.dart';
 import '../../helper/snackbar_helper.dart';
 import '../../provider/user_provider.dart';
 import '../../widgets/heading.dart';
@@ -16,7 +17,11 @@ class SettingScreen extends StatefulWidget {
 }
 
 class _SettingScreenState extends State<SettingScreen> {
-  @override
+
+  final NotificationServices _notificationServices = NotificationServices();
+  bool _notificationsEnabled = false;
+
+ @override
   void initState() {
     super.initState();
   }
@@ -137,6 +142,25 @@ class _SettingScreenState extends State<SettingScreen> {
               leading: const Icon(Icons.info_outline),
               title: const Text(AppStrings.aboutUs),
             ),
+            SwitchListTile(
+              value: _notificationsEnabled,
+                onChanged: (value) async{
+                  setState(() {
+                    _notificationsEnabled = value;
+                  });
+                  
+                  await _notificationServices.requestNotificationPermission(value, context);
+                  await _notificationServices.getDeviceToken().then((value){
+                    debugPrint(value);
+                  });
+                  SnackBarHelper.showSnackBar(context, value ? "Notifications Enabled" : "Notifications Disabled");
+                                 
+                  
+                },
+                  title: const Text('Enable Notifications'),
+                  secondary: const Icon(Icons.notifications_active_outlined),
+    
+                ),
             ListTile(
               onTap: () async {
                 //launchUrlString(
