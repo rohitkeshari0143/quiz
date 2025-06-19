@@ -32,7 +32,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget> {
 
     await ad.load();
 
-    _timer = Timer.periodic(const Duration(seconds: 30), (t) async {
+    _timer = Timer.periodic(const Duration(minutes: 2), (t) async {
       _nativeAd?.dispose();
       _nativeAd = null;
       setState(() {});

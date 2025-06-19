@@ -4,24 +4,20 @@ import 'dart:ui';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codekameleon/features/quiz/quiz_info.dart';
 import 'package:codekameleon/helper/app_helper.dart';
-import 'package:codekameleon/helper/quiz_helper.dart';
 import 'package:codekameleon/provider/user_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:codekameleon/extension/context_extension.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../constant/app_strings.dart';
 import '../../helper/snackbar_helper.dart';
-import '../../helper/ui_helper.dart';
 import '../../main.dart';
 import '../../model/language_model.dart';
 import '../../model/quiz_model.dart';
 import '../../preferences/preferences.dart';
 import '../../widgets/no_data_widget.dart';
-import 'quiz_result.dart';
 
 //TODO: simplify quiz screen code use provider and create class widgets
 
@@ -131,11 +127,11 @@ class _QuizScreenState extends State<QuizScreen> {
 
                     return GestureDetector(
                       onTap: () async {
-                        if (!selectedAnswers.containsKey(questionIndex)) {
-                          updateSelectedAnswer(option);
-                        } else {
-                          log("the  else $selectedAnswers");
-                        }
+                        // if (!selectedAnswers.containsKey(questionIndex)) {
+                        updateSelectedAnswer(option);
+                        // } else {
+                        // log("the  else $selectedAnswers");
+                        // }
                       },
                       child: Container(
                         padding: const EdgeInsets.all(12),

@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codekameleon/features/home/home_screen.dart';
 
 import 'package:codekameleon/model/user_model.dart';
+import 'package:codekameleon/preferences/preferences.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -63,6 +64,7 @@ class UserProvider extends ChangeNotifier {
         .update(userModel.toJson())
         .then((value) => log("User Updated"))
         .catchError((error) => log("Failed to update user: $error"));
+    await Preferences.saveUser(user);
   }
 
   Future<String?> uploadProfilePicture(File imageFile) async {

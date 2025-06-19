@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import 'package:codekameleon/constant/app_ads.dart';
 import 'package:codekameleon/extension/context_extension.dart';
 import 'package:codekameleon/features/quiz/quiz_result.dart';
 import 'package:codekameleon/helper/ui_helper.dart';
@@ -22,7 +21,7 @@ class QuizList extends StatefulWidget {
 }
 
 class _QuizListState extends State<QuizList> {
-  RewardedAd? _rewardedAd;
+  // RewardedAd? _rewardedAd;
   @override
   void initState() {
     // TODO: implement initState
@@ -114,8 +113,8 @@ class _QuizListState extends State<QuizList> {
                       thirdOption: "Re-Attempt",
                       thirdClick: () async {
                         log("the re attempt");
-                        await QuizHelper()
-                            .quizReattempt(languages[i]); // await loadAd();
+                        await QuizHelper().quizReattempt(
+                            language: languages[i]); // await loadAd();
                         // if (_rewardedAd != null) {
                         //   _rewardedAd?.show(onUserEarnedReward:
                         //       (AdWithoutView ad, RewardItem rewardItem) {

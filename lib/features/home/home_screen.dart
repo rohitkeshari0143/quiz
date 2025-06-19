@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:codekameleon/extension/context_extension.dart';
 import 'package:codekameleon/features/home/leaderboard_tile.dart';
 import 'package:codekameleon/features/home/search_field.dart';
 import 'package:codekameleon/features/profile/profile_screen.dart';
 import 'package:codekameleon/helper/ad_helper.dart';
 import 'package:codekameleon/helper/language_helper.dart';
+import 'package:codekameleon/helper/notification_helper.dart';
 import 'package:codekameleon/provider/user_provider.dart';
 import 'package:codekameleon/widgets/language_tile.dart';
 import 'package:codekameleon/widgets/heading.dart';
@@ -15,7 +17,6 @@ import 'package:flutter/material.dart';
 
 import '../../constant/app_strings.dart';
 import '../../widgets/recent_language_tile.dart';
-// import '../notification/notification_screen.dart';
 import '../setting/setting_screen.dart';
 import 'package:provider/provider.dart';
 import 'quiz_list.dart';
@@ -28,10 +29,13 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+
+
   @override
   void initState() {
     AdHelper.initGoogleMobileAds();
     super.initState();
+
   }
 
   @override
@@ -44,17 +48,31 @@ class _HomeScreenState extends State<HomeScreen> {
           leading: GestureDetector(
             onTap: () {
               Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const ProfileScreen()));
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ProfileScreen(),
+                ),
+              );
             },
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: Hero(
                 tag: AppStrings.profilePicTag,
                 child: CircleAvatar(
+                  radius: 24,
                   backgroundImage: user.imageUrl != null
                       ? CachedNetworkImageProvider(user.imageUrl!)
+                      : null,
+                  child: user.imageUrl == null
+                      ? Icon(
+                          Icons.person_4,
+                          color: context.colorScheme.primary,
+                          // size: 100,
+                          // color: context.colorScheme.primary,
+                        )
+                      : null,
+                  backgroundColor: user.imageUrl == null
+                      ? context.colorScheme.surfaceContainerHigh
                       : null,
                 ),
               ),

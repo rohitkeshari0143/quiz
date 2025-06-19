@@ -1,11 +1,12 @@
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codekameleon/extension/context_extension.dart';
 import 'package:codekameleon/extension/datettime_extension.dart';
 import 'package:codekameleon/helper/language_helper.dart';
 import 'package:codekameleon/model/user_model.dart';
+import 'package:codekameleon/preferences/preferences.dart';
 import 'package:codekameleon/provider/user_provider.dart';
+import 'package:codekameleon/widgets/photo_viewer.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -43,7 +44,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
-
   //TODO: add conditions based on current or other user
   Future<void> _pickImage(ImageSource source, UserProvider userProvider,
       ScaffoldMessengerState messenger) async {
@@ -59,6 +59,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (downloadUrl != null) {
         final user = UserProvider().user.copyWith(imageUrl: downloadUrl);
         await UserProvider().updateUser(user);
+
         messenger.showSnackBar(
             const SnackBar(content: Text('Profile picture updated')));
       } else {
@@ -89,7 +90,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<UserProvider>().user;
+    final user = widget.user ?? context.watch<UserProvider>().user;
     final size = MediaQuery.sizeOf(context);
     final colorScheme = context.colorScheme;
 
@@ -99,14 +100,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
         child: Column(
           children: [
-            _buildProfileImage(size),
+            _buildProfileImage(size: size, user: user),
             const SizedBox(height: 10),
             Text(user.name, style: const TextStyle(fontSize: 30)),
             const SizedBox(height: 10),
-            _buildBioContainer(),
+            _buildBioContainer(user: user),
             const SizedBox(height: 40),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: isCurrentUser
+                  ? MainAxisAlignment.spaceBetween
+                  : MainAxisAlignment.center,
               children: [
                 Expanded(
                   child: _buildStatCard(
@@ -143,49 +146,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildProfileImage(Size size) {
+  Widget _buildProfileImage({required Size size, required UserModel user}) {
     final messenger = ScaffoldMessenger.of(context);
     final colorScheme = context.colorScheme;
     UserProvider userProvider = UserProvider();
-    UserModel user = userProvider.user;
+    // UserModel user = userProvider.user;
     return Stack(
       children: [
         Hero(
           tag: AppStrings.profilePicTag,
-          child: CircleAvatar(
-            radius: size.width / 4,
-            backgroundColor: colorScheme.surfaceContainerHigh,
-            backgroundImage: !isUploading && user.imageUrl != null
-                ? CachedNetworkImageProvider(user.imageUrl!)
-                : null,
-            child: isUploading
-                ? const CircularProgressIndicator()
-                : user.imageUrl == null
-                    ? Icon(
-                        Icons.person_4,
-                        size: 100,
-                        color: context.colorScheme.primary,
-                      )
-                    : null,
-          ),
-        ),
-        Positioned(
-          bottom: 10,
-          right: 10,
-          child: InkWell(
-            onTap: isUploading
-                ? null
-                : () => _showImageSourceActionSheet(
-                    context, userProvider, messenger),
+          child: GestureDetector(
+            onTap: () {
+              if (!isUploading && (user.imageUrl ?? "").isNotEmpty) {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => PhotoScreen(image: user.imageUrl!)));
+              }
+            },
             child: CircleAvatar(
-              radius: 23,
-              backgroundColor: isUploading
-                  ? colorScheme.surfaceContainerHighest
-                  : colorScheme.surface,
-              child: Icon(Icons.camera_alt, color: context.colorScheme.primary),
+              radius: size.width / 4,
+              backgroundColor: colorScheme.surfaceContainerHigh,
+              backgroundImage: !isUploading && user.imageUrl != null
+                  ? CachedNetworkImageProvider(user.imageUrl!)
+                  : null,
+              child: isUploading
+                  ? const CircularProgressIndicator()
+                  : (user.imageUrl ?? "").isEmpty
+                      ? Icon(
+                          Icons.person_4,
+                          size: 100,
+                          color: context.colorScheme.primary,
+                        )
+                      : null,
             ),
           ),
         ),
+        if (isCurrentUser)
+          Positioned(
+            bottom: 10,
+            right: 10,
+            child: InkWell(
+              onTap: isUploading
+                  ? null
+                  : () => _showImageSourceActionSheet(
+                      context, userProvider, messenger),
+              child: CircleAvatar(
+                radius: 23,
+                backgroundColor: isUploading
+                    ? colorScheme.surfaceContainerHighest
+                    : colorScheme.surface,
+                child:
+                    Icon(Icons.camera_alt, color: context.colorScheme.primary),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -219,7 +234,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildBioContainer() {
+  Widget _buildBioContainer({required UserModel user}) {
     return Row(
       children: [
         Expanded(
@@ -239,10 +254,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         ),
-        IconButton(
-          icon: Icon(isEditingBio ? Icons.check : Icons.edit_outlined),
-          onPressed: isUploading ? null : _updateUserBio,
-        ),
+        if (isCurrentUser)
+          IconButton(
+            icon: Icon(isEditingBio ? Icons.check : Icons.edit_outlined),
+            onPressed: isUploading ? null : _updateUserBio,
+          ),
       ],
     );
   }
@@ -340,8 +356,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           _profileInfoRow(
               context, AppStrings.assignName, user.name, colorScheme.primary),
-          _profileInfoRow(
-              context, AppStrings.assignEmail, user.email, colorScheme.primary),
+          if (isCurrentUser)
+            _profileInfoRow(context, AppStrings.assignEmail, user.email,
+                colorScheme.primary),
           _profileInfoRow(context, AppStrings.assignPoints,
               user.points.toString(), colorScheme.tertiary),
           _profileInfoRow(context, AppStrings.assignOnline,

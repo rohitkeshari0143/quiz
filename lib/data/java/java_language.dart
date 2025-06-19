@@ -12,5 +12,5 @@ const LanguageModel javaLanguage = LanguageModel(
   syntax: Syntax.JAVA,
   color: AppColor.java,
   tutorials: javaTutorials,
-  quizes: javaQuizes,
+  quizes: javaQuizzes,
 );

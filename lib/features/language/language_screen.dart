@@ -68,8 +68,8 @@ class LanguageScreen extends StatelessWidget {
                         },
                         thirdOption: "Re-Attempt",
                         thirdClick: () async {
-                          QuizHelper()
-                              .quizReattempt(language); // await loadAd();
+                          QuizHelper().quizReattempt(
+                              language: language); // await loadAd();
                           // if (_rewardedAd != null) {
                           //   _rewardedAd?.show(onUserEarnedReward:
                           //       (AdWithoutView ad, RewardItem rewardItem) {

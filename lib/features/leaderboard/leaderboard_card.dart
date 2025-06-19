@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:codekameleon/extension/context_extension.dart';
 import 'package:codekameleon/features/profile/profile_screen.dart';
@@ -19,6 +21,7 @@ class LeaderboardCard extends StatelessWidget {
       ),
       child: ListTile(
         onTap: () {
+          log("the tap ${user.name}");
           Navigator.push(
               context,
               MaterialPageRoute(

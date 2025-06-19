@@ -1,4 +1,6 @@
 
+import 'package:codekameleon/data/swift/quizes.dart';
+import 'package:codekameleon/data/swift/swift_tutorials.dart';
 import 'package:flutter_syntax_view/flutter_syntax_view.dart';
 
 import '../../constant/app_colors.dart';
@@ -10,5 +12,6 @@ const LanguageModel swiftCourse = LanguageModel(
   largeIcon: "assets/icons/swift_large.png",
   syntax: Syntax.SWIFT,
   color: AppColor.swift,
-  tutorials: [],quizes: [],
+  tutorials: swiftTutorials,
+  quizes: swiftQuizzes,
 );
