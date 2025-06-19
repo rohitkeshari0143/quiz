@@ -1,5 +1,5 @@
 import 'package:codekameleon/features/auth/email_sent_screen.dart';
-import 'package:codekameleon/widgets/reusable_elevated_button.dart';
+import 'package:codekameleon/widgets/primary_button.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -50,7 +50,7 @@ class ForgetPasswordScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 50),
-              ReusableElevatedButton(
+              PrimaryButton(
                 title: AppStrings.continueWord,
                 onPressed: () async {
                   try {

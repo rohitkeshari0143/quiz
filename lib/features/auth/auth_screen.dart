@@ -1,6 +1,6 @@
 import 'package:codekameleon/helper/snackbar_helper.dart';
 import 'package:codekameleon/provider/user_provider.dart';
-import 'package:codekameleon/widgets/reusable_elevated_button.dart';
+import 'package:codekameleon/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -234,7 +234,7 @@ class _AuthScreenState extends State<AuthScreen> {
           const SizedBox(height: 10),
 
           // if (!isLoading)
-          ReusableElevatedButton(
+          PrimaryButton(
             title: "Login",
             onPressed: () async {
               if (signInFormKey.currentState!.validate()) {
@@ -242,25 +242,6 @@ class _AuthScreenState extends State<AuthScreen> {
               }
             },
           ),
-          // SizedBox(
-          //   height: 50,
-          //   width: double.infinity,
-          //   child: ElevatedButton(
-          //     onPressed: isLoading
-          //         ? null
-          //         : () {
-          //             if (signInFormKey.currentState!.validate()) {
-          //               signInWithEmail();
-          //             }
-          //           },
-          //     child: isLoading // It has already loading
-          //         ? const CircularProgressIndicator()
-          //         : const Text(
-          //             AppStrings.login,
-          //             style: TextStyle(fontWeight: FontWeight.bold),
-          //           ),
-          //   ),
-          // ),
         ],
       ),
     );
@@ -331,7 +312,7 @@ class _AuthScreenState extends State<AuthScreen> {
           ),
           const SizedBox(height: 50),
           // if (!isLoading)
-          ReusableElevatedButton(
+          PrimaryButton(
             title: AppStrings.createAccount,
             onPressed: () async {
               if (signUpFormKey.currentState!.validate()) {
@@ -339,25 +320,6 @@ class _AuthScreenState extends State<AuthScreen> {
               }
             },
           )
-          // SizedBox(
-          //   height: 50,
-          //   width: double.maxFinite,
-          //   child: ElevatedButton(
-          //     onPressed: isLoading
-          //         ? null
-          //         : () {
-          //             if (signUpFormKey.currentState!.validate()) {
-          //               signUpWithEmail();
-          //             }
-          //           },
-          //     child: isLoading
-          //         ? const CircularProgressIndicator()
-          //         : const Text(
-          //             AppStrings.createAccount,
-          //             style: TextStyle(fontWeight: FontWeight.bold),
-          //           ),
-          //   ),
-          // ),
         ],
       ),
     );
