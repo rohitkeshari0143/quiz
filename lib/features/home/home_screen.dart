@@ -161,11 +161,11 @@ class _HomeScreenState extends State<HomeScreen>  with WidgetsBindingObserver{
   // update user online status and last seen function -MG
   Future<void> _updateUserOnlineStatusAndLastSeen (bool isOnline) async{
     debugPrint("Updating isOnline to $isOnline");
-    var valueOfBool = "false"; // because the value stored in firebase collection field isOnline is of string type
-    if(isOnline) valueOfBool = "true";
+    var valueOfBool = false;
+    if(isOnline) valueOfBool = true;
     final user = FirebaseAuth.instance.currentUser;
     if(user == null) return;
-    await FirebaseFirestore.instance.collection('users').doc(user.uid).update({'isOnline' : valueOfBool, 'lastSeenAt': FieldValue.serverTimestamp()});
+    await FirebaseFirestore.instance.collection('users').doc(user.uid).update({'isOnline' : valueOfBool, 'lastSeenAt': DateTime.now().toIso8601String()});
   }
 
 
