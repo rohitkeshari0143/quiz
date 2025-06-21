@@ -20,7 +20,7 @@ class AppStrings{
   static const String currentlyLearning = "Currently Learning";
   static const String popularTutorials = "Popular Tutorials";
   static const String leaderboard = "Leaderboard";
-  static const String quizzes = "Quizes";
+  static const String quizzes = "Quizzes";
   static const String quiz = "Quiz";
   static const String quizAlreadyTaken = "Quiz Already Taken";
   static const String resultMessage = "You have already completed this quiz. Would you like to view your result?";

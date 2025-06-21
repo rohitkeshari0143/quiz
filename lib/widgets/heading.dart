@@ -12,8 +12,8 @@ class Heading extends StatelessWidget {
       padding: padding ?? const EdgeInsets.fromLTRB(20.0, 12, 12, 0),
       child: Text(
         title,
-        style: GoogleFonts.quicksand(
-          fontSize: 14,
+        style: GoogleFonts.poppins(
+          fontSize: 16,
           fontWeight: FontWeight.bold,
         ),
       ),

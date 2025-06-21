@@ -4,7 +4,6 @@ import 'package:codekameleon/extension/context_extension.dart';
 import 'package:codekameleon/extension/datettime_extension.dart';
 import 'package:codekameleon/helper/language_helper.dart';
 import 'package:codekameleon/model/user_model.dart';
-import 'package:codekameleon/preferences/preferences.dart';
 import 'package:codekameleon/provider/user_provider.dart';
 import 'package:codekameleon/widgets/photo_viewer.dart';
 import 'package:firebase_auth/firebase_auth.dart';

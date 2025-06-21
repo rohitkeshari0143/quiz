@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 class UserModel {
   const UserModel({
@@ -33,12 +32,10 @@ class UserModel {
       imageUrl: json['imageUrl'],
       bio: json['bio'],
       points: json['points'],
-      isOnline: json['isOnline'] == 'true', // to convert the string we get from Firebase to bool -MG
+      isOnline: json['isOnline'],
       recentLanguage: json['recentLanguage'],
       registeredAt: json['registeredAt'],
-      lastSeenAt: json['lastSeenAt'] is Timestamp
-          ? (json['lastSeenAt'] as Timestamp).toDate().toIso8601String()
-          : (json['lastSeenAt'] ?? ''), // to convert the TimeStamp value we get from Firebase to string -MG
+      lastSeenAt: json['lastSeenAt']
     );
   }
 

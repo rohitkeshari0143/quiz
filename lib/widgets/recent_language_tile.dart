@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../model/language_model.dart';
-import '../preferences/preferences.dart';
 
 class RecentLanguageTile extends StatelessWidget {
   const RecentLanguageTile({super.key, required this.language});

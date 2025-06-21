@@ -38,7 +38,7 @@ class UserProvider extends ChangeNotifier {
     //updating user data isOnline to false and the lastSeenAt when the user logs out -MG
     final user = FirebaseAuth.instance.currentUser;
     if(user != null){
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).update({'isOnline': 'false', 'lastSeenAt': FieldValue.serverTimestamp()});
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).update({'isOnline': false , 'lastSeenAt': DateTime.now().toIso8601String()});
     }
     await FirebaseAuth.instance.signOut();
     (await SharedPreferences.getInstance()).clear();
@@ -52,9 +52,10 @@ class UserProvider extends ChangeNotifier {
   }
 
   Future<void> deleteAccount(BuildContext context) async {
-    signOut(context);
+
     // it was only signing the user out so I wrote the real delete account code -MG
     final user = FirebaseAuth.instance.currentUser;
+    signOut(context);
     if(user != null){
       await FirebaseFirestore.instance.collection('users').doc(user.uid).delete();
       await user.delete();
@@ -65,13 +66,13 @@ class UserProvider extends ChangeNotifier {
       ),
     );
     (await SharedPreferences.getInstance()).clear();
-    if (context.mounted) {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (context) => const AuthScreen()),
-            (route) => false,
-      );
-    }
+    // if (context.mounted) {
+    //   Navigator.pushAndRemoveUntil(
+    //     context,
+    //     MaterialPageRoute(builder: (context) => const AuthScreen()),
+    //         (route) => false,
+    //   );
+    // }
   }
 
   Future<void> updateUser(UserModel userModel) async {
