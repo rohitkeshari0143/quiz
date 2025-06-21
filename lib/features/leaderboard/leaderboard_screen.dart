@@ -4,8 +4,6 @@ import 'package:codekameleon/features/leaderboard/podium_item.dart';
 import 'package:codekameleon/model/user_model.dart';
 import 'package:flutter/material.dart';
 
-import '../../constant/app_strings.dart';
-import 'leaderboard_screen.dart';
 
  // version 2
 class LeaderboardScreen extends StatefulWidget{
@@ -41,7 +39,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   Future<void> _fetchInitialUsers() async {
     final snapshot = await FirebaseFirestore.instance
-        .collection("users")
+        .collection("users").where("points", isNotEqualTo: 0)
         .orderBy("points", descending: true)
         .limit(10).get();
 
@@ -70,7 +68,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       isLoadingMore = true;
     });
     final nextSnapshot = await FirebaseFirestore.instance
-        .collection("users")
+        .collection("users").where("points", isNotEqualTo: 0)
         .orderBy("points", descending: true)
         .startAfterDocument(lastDoc!)
         .limit(10).get();

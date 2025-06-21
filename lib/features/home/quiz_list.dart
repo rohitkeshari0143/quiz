@@ -6,7 +6,6 @@ import 'package:codekameleon/helper/ui_helper.dart';
 import 'package:codekameleon/preferences/preferences.dart';
 import 'package:codekameleon/helper/quiz_helper.dart';
 import 'package:flutter/material.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../constant/app_strings.dart';
 import '../../data/languages.dart';
@@ -73,126 +72,133 @@ class _QuizListState extends State<QuizList> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Heading(title: AppStrings.quizzes),
-        SizedBox(
-          height: 100,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: languages.length,
-            itemBuilder: (_, i) {
-              return OutlinedButton(
-                onPressed: () {
-                  final quizResult =
-                      Preferences.getQuizResult(languages[i].name);
-                  if (quizResult == null) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            QuizScreen(language: languages[i]),
-                      ),
-                    );
-                  } else {
-                    UiHelper.showGenericConfirmationDialog(
-                      context: context,
-                      title: AppStrings.quizAlreadyTaken,
-                      message: AppStrings.resultMessage,
-                      confirmText: AppStrings.viewResult,
-                      onConfirmed: () {
-                        // loadAd();
+        SizedBox(height: 5,),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: SizedBox(
+            height: 100,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: languages.length,
+              itemBuilder: (_, i) {
+                return OutlinedButton(
+                  onPressed: () {
+                    final quizResult =
+                        Preferences.getQuizResult(languages[i].name);
+                    if (quizResult == null) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              QuizScreen(language: languages[i]),
+                        ),
+                      );
+                    } else {
+                      UiHelper.showGenericConfirmationDialog(
+                        context: context,
+                        title: AppStrings.quizAlreadyTaken,
+                        message: AppStrings.resultMessage,
+                        confirmText: AppStrings.viewResult,
+                        onConfirmed: () {
+                          // loadAd();
 
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => QuizResultScreen(
-                              language: languages[i],
-                              result: quizResult,
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => QuizResultScreen(
+                                language: languages[i],
+                                result: quizResult,
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                      thirdOption: "Re-Attempt",
-                      thirdClick: () async {
-                        log("the re attempt");
-                        await QuizHelper().quizReattempt(
-                            language: languages[i]); // await loadAd();
-                        // if (_rewardedAd != null) {
-                        //   _rewardedAd?.show(onUserEarnedReward:
-                        //       (AdWithoutView ad, RewardItem rewardItem) {
-                        //     log("the reward ${rewardItem.amount}");
+                          );
+                        },
+                        thirdOption: "Re-Attempt",
+                        thirdClick: () async {
+                          log("the re attempt");
+                          await QuizHelper().quizReattempt(
+                              language: languages[i]); // await loadAd();
+                          // if (_rewardedAd != null) {
+                          //   _rewardedAd?.show(onUserEarnedReward:
+                          //       (AdWithoutView ad, RewardItem rewardItem) {
+                          //     log("the reward ${rewardItem.amount}");
 
-                        //     // Dispose ad after showing
-                        //     // _rewardedAd?.dispose();
-                        //     // _rewardedAd;
+                          //     // Dispose ad after showing
+                          //     // _rewardedAd?.dispose();
+                          //     // _rewardedAd;
 
-                        //     // Start quiz
-                        //     // if(rewardItem.amount.i)
-                        //     Navigator.push(
-                        //       context,
-                        //       MaterialPageRoute(
-                        //         builder: (context) =>
-                        //             QuizScreen(language: languages[i]),
-                        //       ),
-                        //     );
-                        //   });
-                        // }
-                        // else {
-                        //   Navigator.push(
-                        //     context,
-                        //     MaterialPageRoute(
-                        //       builder: (context) =>
-                        //           QuizScreen(language: languages[i]),
-                        //     ),
-                        //   );
-                        // }
-                      },
+                          //     // Start quiz
+                          //     // if(rewardItem.amount.i)
+                          //     Navigator.push(
+                          //       context,
+                          //       MaterialPageRoute(
+                          //         builder: (context) =>
+                          //             QuizScreen(language: languages[i]),
+                          //       ),
+                          //     );
+                          //   });
+                          // }
+                          // else {
+                          //   Navigator.push(
+                          //     context,
+                          //     MaterialPageRoute(
+                          //       builder: (context) =>
+                          //           QuizScreen(language: languages[i]),
+                          //     ),
+                          //   );
+                          // }
+                        },
 
-                      // thirdClick: () async {
-                      //   // await loadAd();
-                      //   if (_rewardedAd != null) {
-                      //     _rewardedAd?.show(onUserEarnedReward:
-                      //         (AdWithoutView ad, RewardItem rewardItem) {
-                      //       log("the reward ${rewardItem.amount}");
-                      //       // Reward the user for watching an ad.
-                      //     });
-                      //   }
-                      // },
-                    );
-                  }
-                },
-// onPressed: () {
-                //   Navigator.push(
-                //       context,
-                //       MaterialPageRoute(
-                //           builder: (context) =>
-                //               QuizScreen(language: languages[i])));
-                // },
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: colorScheme.surfaceContainerHigh,
-                  side: BorderSide.none,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                        // thirdClick: () async {
+                        //   // await loadAd();
+                        //   if (_rewardedAd != null) {
+                        //     _rewardedAd?.show(onUserEarnedReward:
+                        //         (AdWithoutView ad, RewardItem rewardItem) {
+                        //       log("the reward ${rewardItem.amount}");
+                        //       // Reward the user for watching an ad.
+                        //     });
+                        //   }
+                        // },
+                      );
+                    }
+                  },
+          // onPressed: () {
+                  //   Navigator.push(
+                  //       context,
+                  //       MaterialPageRoute(
+                  //           builder: (context) =>
+                  //               QuizScreen(language: languages[i])));
+                  // },
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: colorScheme.surfaceContainerHigh,
+                    side: BorderSide.none,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Image.asset(
-                      languages[i].smallIcon,
-                      height: 45,
+                  child: SizedBox(
+                    width: 60,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Image.asset(
+                          languages[i].smallIcon,
+                          height: 45,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          languages[i].name,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      languages[i].name,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-            separatorBuilder: (_, __) => const SizedBox(width: 15),
+                  ),
+                );
+              },
+              separatorBuilder: (_, __) => const SizedBox(width: 15),
+            ),
           ),
         ),
       ],

@@ -27,6 +27,7 @@ class MarkdownViewer extends StatelessWidget {
           strong: GoogleFonts.openSans(fontSize: 14),
           h1Padding: const EdgeInsets.only(bottom: 20),
           h2Padding: const EdgeInsets.symmetric(vertical: 12)),
+
       builders: {
         'code': CodeElementBuilder(
           scheme: context.colorScheme,

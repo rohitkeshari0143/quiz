@@ -131,10 +131,12 @@ class _HomeScreenState extends State<HomeScreen>  with WidgetsBindingObserver{
                 const SizedBox(height: 20),
                 if (LanguageHelper.recentLanguage != null)
                   const Heading(title: AppStrings.currentlyLearning),
+                  SizedBox(height: 5,),
                 if (LanguageHelper.recentLanguage != null)
                   RecentLanguageTile(language: LanguageHelper.recentLanguage!),
                 const LeaderboardTile(),
                 const Heading(title: AppStrings.popularTutorials),
+                const SizedBox(height: 5,),
                 Center(
                   child: Wrap(
                     spacing: 15,
