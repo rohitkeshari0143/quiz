@@ -1,7 +1,7 @@
 
 import 'package:codekameleon/model/quiz_model.dart';
 
-const List<QuizModel> swiftQuizzes = [
+const List<QuizModel_1> swiftQuizzes = [
   QuizModel(
     question: 'Which of the following is true about Swift?',
     answer: 3,
@@ -97,6 +97,8 @@ const List<QuizModel> swiftQuizzes = [
       'All of the above'
     ],
   ),
+];
+  const List<QuizModel_2> swiftQuizzes=[
   QuizModel(
     question: 'Which of the following is invalid in Swift?',
     answer: 1,
@@ -157,4 +159,91 @@ const List<QuizModel> swiftQuizzes = [
       'All of the above'
     ],
   ),
+  QuizModel(
+  question: 'Which keyword is used to declare a constant in Swift?',
+  answer: 1,
+  options: ['var', 'let', 'const', 'final'],
+),
+
+QuizModel(
+  question: 'Which of the following is true about Swift optionals?',
+  answer: 3,
+  options: [
+    'Optionals can never hold a nil value',
+    'Optionals are the same as null in other languages',
+    'You do not need to unwrap optionals before use',
+    'Optionals may contain a value or nil, and can be safely unwrapped'
+  ],
+),
+
+QuizModel(
+  question: 'Which method is used to iterate over elements in a Swift array?',
+  answer: 0,
+  options: ['for-in loop', 'foreach()', 'map()', 'while loop'],
+),
 ];
+import '../../model/quiz_model.dart';
+
+const List<QuizModel_3> swiftQuizzes = [
+  QuizModel(
+    question: 'Which of the following is the correct way to declare a variable in Swift?',
+    answer: 1,
+    options: ['let name = "John"', 'var name = "John"', 'const name = "John"', 'variable name = "John"'],
+  ),
+  QuizModel(
+    question: 'Which of the following is true about Swift optionals?',
+    answer: 3,
+    options: [
+      'Optionals cannot be nil',
+      'Optionals are automatically unwrapped',
+      'Optionals are the same as forced unwrapping',
+      'Optionals may contain a value or nil and must be safely unwrapped'
+    ],
+  ),
+  QuizModel(
+    question: 'Which Swift collection type preserves order and allows duplicate values?',
+    answer: 0,
+    options: ['Array', 'Set', 'Dictionary', 'Tuple'],
+  ),
+  QuizModel(
+    question: 'Which Swift keyword is used to create a type method or property shared across all instances?',
+    answer: 2,
+    options: ['class', 'static', 'class/static combination', 'object'],
+  ),
+  QuizModel(
+    question: 'Which loop is guaranteed to execute at least once in Swift?',
+    answer: 1,
+    options: ['for-in loop', 'repeat-while loop', 'while loop', 'foreach loop'],
+  ),
+  QuizModel(
+    question: 'Which of the following is the correct way to define a function with no return value in Swift?',
+    answer: 0,
+    options: ['func greet() { print("Hello") }', 'function greet() { print("Hello") }', 'def greet() { print("Hello") }', 'func greet: Void { print("Hello") }'],
+  ),
+  QuizModel(
+    question: 'Which Swift keyword is used for inheritance?',
+    answer: 1,
+    options: ['extends', ':', 'inherit', 'superclass'],
+  ),
+  QuizModel(
+    question: 'Which method is used to filter elements from a Swift collection?',
+    answer: 2,
+    options: ['map()', 'reduce()', 'filter()', 'sort()'],
+  ),
+  QuizModel(
+    question: 'Which of the following is true about Swift dictionaries?',
+    answer: 3,
+    options: [
+      'Dictionaries store key-value pairs',
+      'Keys in dictionaries are unique',
+      'Values can be duplicated',
+      'All of the above'
+    ],
+  ),
+  QuizModel(
+    question: 'What is the correct way to safely unwrap an optional in Swift?',
+    answer: 0,
+    options: ['if let value = optionalVar { /* use value */ }', 'optionalVar!', 'optionalVar?', 'unwrap(optionalVar)'],
+  ),
+];
+
